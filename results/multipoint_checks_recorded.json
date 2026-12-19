@@ -1,0 +1,89 @@
+{
+  "seed": 781711,
+  "N": 2,
+  "beta": 0.6,
+  "controls": [
+    {
+      "omega": [
+        0,
+        0,
+        0
+      ],
+      "reference": [
+        0.023150356052208037,
+        0.07205126119436567
+      ],
+      "estimate": [
+        0.022924768196397646,
+        0.0709705836058923
+      ],
+      "standard_errors": [
+        0.0005239747719537626,
+        0.0008607171199505547
+      ],
+      "samples": 40000,
+      "kernel_cache": {
+        "hits": 39983,
+        "misses": 17,
+        "maxsize": null,
+        "currsize": 17
+      },
+      "bound": 1.2540414129263555
+    },
+    {
+      "omega": [
+        0,
+        10.471975511965978,
+        -10.471975511965978
+      ],
+      "reference": [
+        -0.0003939283480529069,
+        -0.0009726000866003483
+      ],
+      "estimate": [
+        -0.0004121087700861961,
+        -0.0009415725608056995
+      ],
+      "standard_errors": [
+        2.8017801073008955e-05,
+        5.0840538158055826e-05
+      ],
+      "samples": 40000,
+      "kernel_cache": {
+        "hits": 39923,
+        "misses": 77,
+        "maxsize": null,
+        "currsize": 77
+      },
+      "bound": 1.2540414129263555
+    },
+    {
+      "omega": [
+        0,
+        0.7,
+        1.3
+      ],
+      "reference": [
+        -0.006697539135838272,
+        0.07468152622548954
+      ],
+      "estimate": [
+        -0.006313715513382189,
+        0.07423250199032515
+      ],
+      "standard_errors": [
+        0.0004029193411167056,
+        0.0009098880386254144
+      ],
+      "samples": 40000,
+      "kernel_cache": {
+        "hits": 39918,
+        "misses": 82,
+        "maxsize": null,
+        "currsize": 82
+      },
+      "bound": 1.2540414129263555
+    }
+  ],
+  "method": "IID Poisson/composition/insertion-path sampler; independent block exponential reference; ordinary double precision"
+}

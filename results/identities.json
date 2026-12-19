@@ -1,0 +1,11 @@
+{
+ "layered_vs_cut_sum_rel": 2.4499022465390683e-14,
+ "volume_identity_abs": 1.1657341758564144e-14,
+ "max_ratio_to_bound": 0.6739942302468203,
+ "diagonal_estimator_vs_exact_abs": 6.596655248833338e-17,
+ "tagged_hop_estimator_vs_exact_abs": 2.7755575615628914e-17,
+ "tagged_hop_ratio_to_bound": 0.5894714659158408,
+ "cut_rule_abs": 0.0,
+ "tagged_hop_M3_vs_exact_rel": 2.9527279935732378e-09,
+ "tagged_hop_M3_ratio_to_bound": 0.493327199985114
+}

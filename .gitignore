@@ -1,0 +1,10 @@
+manyspin
+tagged
+__pycache__/
+rerun_outputs/
+*.tex
+*.pdf
+*.aux
+*.bbl
+*.log
+.DS_Store

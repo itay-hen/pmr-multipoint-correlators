@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "Multipoint Matsubara correlators in permutation-matrix representation quantum Monte Carlo (code and data)"
+authors:
+  - family-names: Hen
+    given-names: Itay
+license: MIT
+repository-code: "https://github.com/itay-hen/pmr-multipoint-correlators"
