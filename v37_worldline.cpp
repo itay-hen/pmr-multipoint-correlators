@@ -1,23 +1,32 @@
-#include "closed_proposal.hpp"
+#include "spin_half.hpp"
 #include <algorithm>
 #include <cmath>
 #include <random>
 
-// Conditional on a proposed word, draw q ordered independent uniform times.
-// The q! from this density cancels the auxiliary word factorial. The
-// physical density still contains the integrated diagonal interaction.
+// The thermal ring has exactly the engine's physical modulus law.
+// Discard old times, update the marginal word, and lift from the new
+// conditional law. Keep the per-site and total storage limits symmetric.
 extern "C" int v37_worldline(int n,double beta,double J,double h,double g,
                              int* root,int* count,double (*times)[512],
                              std::uint64_t seed) {
     if(n<3 || n>128 || !(beta*g>0)) return 0;
-    static pmr37::Proposal engine(pmr37::List(n,2),[n](){
-        std::vector<pmr37::Shift> labels(n);
-        for(int i=0;i<n;i++) labels[i]={{i,1}};
-        return labels;
-    }());
-    std::mt19937_64 rng(seed);
-    using Event=std::pair<double,int>;
-    std::vector<Event> old,next;
+    // A thermal run has fixed parameters. Allow repeated library calls
+    // on another ring without reusing the old conditional distributions.
+    static thread_local std::unique_ptr<pmr37::SpinHalf> engine;
+    static thread_local int last_n;
+    static thread_local double last_j,last_h,last_g;
+    if(!engine || n!=last_n || J!=last_j || h!=last_h || g!=last_g ||
+       beta!=engine->inverse_temperature()) {
+        pmr37::SpinModel m(n);
+        for(int i=0;i<n;i++) {
+            m.diagonal.push_back({-J,{i,(i+1)%n}});
+            m.diagonal.push_back({-h,{i}});
+            m.hop({i},-g);
+        }
+        engine.reset(new pmr37::SpinHalf(m,beta));
+        last_n=n; last_j=J; last_h=h; last_g=g;
+    }
+    std::vector<std::pair<double,int>> old;
     pmr37::List z(n),w;
     for(int j=0;j<n;j++){
         z[j]=(root[j]+1)/2;
@@ -25,33 +34,12 @@ extern "C" int v37_worldline(int n,double beta,double J,double h,double g,
     }
     std::sort(old.begin(),old.end());
     for(auto e:old) w.push_back(e.second);
-    auto log_density=[&](pmr37::List spins,const std::vector<Event>& events) {
-        for(auto& s:spins) s=2*s-1;
-        double value=0;
-        for(int i=0;i<n;i++) value+=spins[i]*(h+J*spins[(i+1)%n]);
-        double result=events.size()*std::log(beta*g),t=0;
-        for(auto e:events){
-            result+=(e.first-t)*value;
-            t=e.first;
-            int i=e.second;
-            value-=2*spins[i]*(h+J*(spins[(i+n-1)%n]+spins[(i+1)%n]));
-            spins[i]*=-1;
-        }
-        return result+(beta-t)*value;
-    };
-    double before=log_density(z,old),correction;
-    if(!engine.draw(z,w,rng(),correction) || w.size()>4094) return 0;
-    std::vector<double> t(w.size());
-    auto uniform=[&](){return std::generate_canonical<double,53>(rng);};
-    for(auto& a:t) a=beta*uniform();
-    std::sort(t.begin(),t.end());
+    double correction;
+    if(w.size()>4094 || !engine->draw(z,w,seed,correction,pmr37::host_move) || w.size()>4094) return 0;
     pmr37::List multiplicity(n);
-    for(size_t k=0;k<w.size();k++){
-        if(++multiplicity[w[k]]>=500) return 0;
-        next.emplace_back(t[k],w[k]);
-    }
-    if(std::log(uniform())>=log_density(z,next)-before) return 0;
-    for(int i=0;i<n;i++){ root[i]=2*z[i]-1; count[i]=0; }
-    for(auto e:next) times[e.second][count[e.second]++]=e.first;
+    for(int i:w) if(++multiplicity[i]>=500) return 0;
+    auto t=engine->times();
+    for(int i=0;i<n;i++){root[i]=2*z[i]-1;count[i]=0;}
+    for(size_t k=0;k<w.size();++k) times[w[k]][count[w[k]]++]=t[k];
     return 1;
 }

@@ -67,16 +67,20 @@ sh run_tagged.sh ./tagged
 
 MIT; see `LICENSE`.
 
-## Optional v37 proposals
+## Optional native v37 spin updates
 
-Use the [UPMR general source at 516ad80](https://github.com/itay-hen/upmr-qmc/tree/516ad8072888e6a75753be344e20125e0c0623ae/general) from [UPMR PR 1](https://github.com/itay-hen/upmr-qmc/pull/1). Set UPMR_GENERAL to that directory's absolute path. The standard build stays independent of it.
+Set UPMR_GENERAL to the absolute path of [upmr-qmc/general at 6d869d9](https://github.com/itay-hen/upmr-qmc/tree/6d869d9e96a62937ef8e0679addfbe8b5e99cd71/general) from [upmr-qmc PR 1](https://github.com/itay-hen/upmr-qmc/pull/1). The default build is independent of this checkout. The [shared spin-½ API](https://github.com/itay-hen/upmr-qmc/blob/6d869d9e96a62937ef8e0679addfbe8b5e99cd71/general/SPIN_HALF.md) evaluates the physical PMR modulus at the requested β with packed XOR flips and parity masks. It supports local and subcycle moves, both re-rooting laws, reversal, exchange, relation refresh, worm and rotation, both block samplers, clusters, bridges, split/join, composite edits and Euler tours.
 
-The engine supplies word proposals including separated pairs, subcycles, re-rooting, reversal, exchange, group refresh, worms and open rotation. It also offers the timed and no-times blocks, exchange clusters, bridges, split/join, Euler tours and composite edits where applicable. These are proposals from an auxiliary law, with a correction to the local target. Keep native updates for connectivity. The small-system tests do not measure speedup.
+Compile closed_proposal.cpp as a separate C++17 translation unit. Add -DPMR_V37 and the include path to the host, then link v37.o. No network access is needed at run time.
 
-The thermal and path modes attempt one additional ordered-word proposal per measurement interval on rings with at least three spins. The independent direct sampler keeps its own sampling law. New times are sorted independent uniform draws. Their factorial density cancels the auxiliary 1/q! factor. The Metropolis test retains the integrated interaction and the change in q times log(beta G). The program reports successful redraws on standard error. Use positive beta and transverse field.
+    c++ -O3 -std=c++17 -c "$UPMR_GENERAL/closed_proposal.cpp" -o v37.o
+
+The default host draw uses the mixture. To choose a particular kernel compile the host C++ code with e.g. -DPMR_SPIN_MOVE=timed, -DPMR_SPIN_MOVE=confluent or -DPMR_SPIN_MOVE=supported_worm. Missing supports and open endpoints give self-loops. Keep the ordinary updates for connectivity. A different host measure requires the full target ratio and the reverse proposal correction from the engine. The tests below exercise small models. Measure the slow observable separately before choosing a production schedule.
+
+The thermal and path samplers update the marginal word of the interacting ring once per measurement interval, then draw ordered times from its conditional law. The engine includes the Ising interaction, field and transverse rate. Both directions obey the same storage limits. Use at least three spins, positive β and positive transverse field. The independent direct estimator keeps its own sampling law.
 
     cc -std=gnu11 -O2 -DPMR_V37 -c manyspin.c -o manyspin.o
-    c++ -std=c++17 -O2 -I"$UPMR_GENERAL" manyspin.o v37_worldline.cpp "$UPMR_GENERAL/closed_proposal.cpp" -o manyspin
+    c++ -std=c++17 -O2 -I"$UPMR_GENERAL" manyspin.o v37_worldline.cpp v37.o -o manyspin
     python3 v37_ed.py "$UPMR_GENERAL"
 
 This checks mean order and both zero-frequency estimators against ED and a dense block exponential on a three-site ring.
