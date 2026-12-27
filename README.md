@@ -66,3 +66,17 @@ sh run_tagged.sh ./tagged
 ## License
 
 MIT; see `LICENSE`.
+
+## Optional v37 proposals
+
+Use the [UPMR general source at 516ad80](https://github.com/itay-hen/upmr-qmc/tree/516ad8072888e6a75753be344e20125e0c0623ae/general) from [UPMR PR 1](https://github.com/itay-hen/upmr-qmc/pull/1). Set UPMR_GENERAL to that directory's absolute path. The standard build stays independent of it.
+
+The engine supplies word proposals including separated pairs, subcycles, re-rooting, reversal, exchange, group refresh, worms and open rotation. It also offers the timed and no-times blocks, exchange clusters, bridges, split/join, Euler tours and composite edits where applicable. These are proposals from an auxiliary law, with a correction to the local target. Keep native updates for connectivity. The small-system tests do not measure speedup.
+
+The thermal and path modes attempt one additional ordered-word proposal per measurement interval on rings with at least three spins. The independent direct sampler keeps its own sampling law. New times are sorted independent uniform draws. Their factorial density cancels the auxiliary 1/q! factor. The Metropolis test retains the integrated interaction and the change in q times log(beta G). The program reports successful redraws on standard error. Use positive beta and transverse field.
+
+    cc -std=gnu11 -O2 -DPMR_V37 -c manyspin.c -o manyspin.o
+    c++ -std=c++17 -O2 -I"$UPMR_GENERAL" manyspin.o v37_worldline.cpp "$UPMR_GENERAL/closed_proposal.cpp" -o manyspin
+    python3 v37_ed.py "$UPMR_GENERAL"
+
+This checks mean order and both zero-frequency estimators against ED and a dense block exponential on a three-site ring.

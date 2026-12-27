@@ -53,12 +53,21 @@ static cd corner(int q,const double*d,const double*w,double c,const double*a1,co
 static double plain(int q,const double*d,double c){static double v[MK];int n=q+1;double dm=0;for(int k=0;k<n;k++)if(d[k]>dm)dm=d[k];
   memset(v,0,n*sizeof(double));v[0]=1;double s=(q==0);double nr=dm+c;int T=(int)(nr+12*sqrt(nr)+40+q);
   for(int j=1;j<=T;j++){for(int k=n-1;k>=0;k--)v[k]=(v[k]*d[k]+(k?c*v[k-1]:0))/j;s+=v[n-1];}return s;}
+#ifdef PMR_V37
+extern int v37_worldline(int,double,double,double,double,int*,int*,double (*)[512],uint64_t);
+#endif
 static int thermal(int nb,int per,int sweeps){
+#ifdef PMR_V37
+  long collective_changes=0;
+#endif
   for(int i=0;i<N;i++){s0[i]=U()<.5?1:-1;nk[i]=0;}
   for(int s=0;s<2000;s++)for(int i=0;i<N;i++)site(i);
   double om=2*M_PI/beta;
   for(int B=0;B<nb;B++){cd mw[NF]={0},mp[NF]={0};double vw[NF]={0},vp[NF]={0},mx[NF]={0},qa=0,tw=0,tp=0;
     for(int it=0;it<per;it++){for(int s=0;s<sweeps;s++)for(int i=0;i<N;i++)site(i);
+#ifdef PMR_V37
+      collective_changes+=v37_worldline(N,beta,J,h,G,s0,nk,kt,nxt());
+#endif
       static ev e[MK];int q=0;for(int i=0;i<N;i++)for(int k=0;k<nk[i];k++){if(q>=MK-2)exit(2);e[q].t=kt[i][k];e[q++].i=i;}
       double t0=now();if(WORD){qsort(e,q,sizeof(ev),ecmp);int s[MN];memcpy(s,s0,sizeof s);
       static double E[MK],d[MK],a1[MK],a2[MK];double Em=-1e99;
@@ -75,6 +84,9 @@ static int thermal(int nb,int per,int sweeps){
       tp+=now()-t1;}
     for(int f=0;f<NF;f++)printf("%d %d %.15g %.15g %.15g %.15g %.15g %.15g %.15g %.8g %.8g %.8g\n",B,f,creal(mw[f])/per,cimag(mw[f])/per,vw[f]/per,creal(mp[f])/per,cimag(mp[f])/per,vp[f]/per,mx[f],qa/per,tw/per,tp/per);
     fflush(stdout);}
+#ifdef PMR_V37
+  fprintf(stderr,"v37 changes %ld\n",collective_changes);
+#endif
   return 0;}
 static int direct(int nb,long per){          // H=-J sum ZZ - G sum X_j X_{j+1}, shifted so D>=0
   double Lam=G*N,om=2*M_PI/beta;
